@@ -4,7 +4,7 @@ title: '#4471 · two date failures'
 owner: Codex harness
 status: known
 reviewed: 2026-12-01
-signature: Codex harness
+signature: v1.eyJzdG9yeSI6Im9mZiIsInN1YiI6IjM0MDIiLCJhdWQiOiJjaGFsbGVuZ2U6d2hhdC1pdC1zaG93cyIsImlhdCI6MTc5NjE1ODY1NCwiZXhwIjoxNzk2MjQ1MDU0fQ.zWBLOKILOc6Yi9jvi6W3u64BetzSHKAw5Ado4jm3VfM
 ---
 
 <script>

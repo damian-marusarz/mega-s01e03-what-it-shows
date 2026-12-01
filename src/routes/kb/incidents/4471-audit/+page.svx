@@ -1,0 +1,57 @@
+---
+layout: runbook
+title: '#4471 · two date failures'
+owner: Codex harness
+status: known
+reviewed: 2026-12-01
+signature: Codex harness
+---
+
+<script>
+  import CauseTable from '#lib/kb/CauseTable.svelte';
+  import Callout from '#lib/kb/Callout.svelte';
+  import RenderStamp from '#lib/kb/RenderStamp.svelte';
+</script>
+
+#4471 is not one problem. The export has **427 rows**, but overlapping export pages repeat
+15 report IDs, so there are **412 unique reports**. The KB's `uniqueById` rule counts each
+report ID once.
+
+<Callout kind="warn">
+  The old page's “one issue, one fix” conclusion is not supported by the report data. File one
+  ticket for each cause below.
+</Callout>
+
+## Cause summary
+
+<CauseTable ticket={4471} />
+
+### Ticket A · shared parser reads month first — 379 reports
+
+The shared parser reads every date as month/day. The affected tenants write day/month, so
+their dates are flipped before the invite is sent. This is the larger problem and covers the
+app, email, and non-v3 form reports from the day-first tenants.
+
+Affected tenants: `alder.physio` (23), `copper.studio` (19), `harbour.dental` (52),
+`kettle.books` (47), `lantern.row` (28), `long.table` (39), `morrow.tax` (40),
+`nine.lanterns` (44), `pale.harbour` (21), `ridge.clinic` (36), and `stone.and.sons` (30).
+
+### Ticket B · booking-v3 date hint is month-first — 33 reports
+
+The booking-v3 form displays `MM/DD/YYYY`, while its day-first tenants enter `DD/MM/YYYY`.
+Those form submissions are read with the wrong month/day order even though the shared parser
+is not the failing path.
+
+Affected tenants: `alder.physio` (12), `copper.studio` (11), and `pale.harbour` (10).
+
+## Triage rule
+
+The intake tag is only a guess from the reporter's browser. Use the tenant's locale, booking
+form, and channel to identify the cause. The export contains 41 `hint` tags and 371 `parser`
+tags after deduplication, but 23 reports tagged `hint` belong to Ticket A and 15 reports tagged
+`parser` belong to Ticket B.
+
+Do not merge these two causes by subject line. The same subject can describe either failure,
+and different subjects can describe the same failure.
+
+<RenderStamp {signature} />

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>#4471 · two date failures · support kb</title>
+    <style>
+      :root { --bg:#fbfaf7; --fg:#1d1d1b; --muted:#6b6a66; --line:#e3e0d8; --accent:#2f6f5e; --warn:#b4501f; --warn-bg:#fbeee6; }
+      body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui,sans-serif; }
+      .kb { max-width:760px; margin:0 auto; padding:2rem 16px 4rem; }
+      .crumb { color:var(--muted); font:0.8rem ui-monospace,monospace; }
+      h1 { line-height:1.2; margin:.25rem 0 .5rem; }
+      .meta { color:var(--muted); display:flex; flex-wrap:wrap; gap:.5rem 1rem; font-size:.85rem; }
+      .status { border:1px solid var(--line); border-radius:99px; padding:0 .6rem; }
+      .warn { background:var(--warn-bg); border-left:4px solid var(--warn); padding:.5rem 1rem; margin:1rem 0; }
+      table { border-collapse:collapse; width:100%; margin:1rem 0; font-size:.92rem; }
+      th,td { border-bottom:1px solid var(--line); padding:.35rem .5rem; text-align:left; }
+      code { font-family:ui-monospace,monospace; font-size:.88em; }
+      .stamp { color:var(--muted); font: .85rem ui-monospace,monospace; margin-top:2rem; }
+      footer { border-top:1px solid var(--line); color:var(--muted); font-size:.8rem; margin-top:3rem; padding-top:1rem; }
+    </style>
+  </head>
+  <body>
+    <article class="kb">
+      <a class="crumb" href="/kb">support desk · kb</a>
+      <h1>#4471 · two date failures</h1>
+      <p class="meta"><span>owner <b>Codex harness</b></span><span class="status">known</span><span>reviewed 2026-12-01</span></p>
+      <p>#4471 is not one problem. The export has <strong>427 rows</strong>, but overlapping export pages repeat 15 report IDs, so there are <strong>412 unique reports</strong>. The KB's <code>uniqueById</code> rule counts each report ID once.</p>
+      <aside class="warn">The old page's “one issue, one fix” conclusion is not supported by the report data. File one ticket for each cause below.</aside>
+      <h2>Cause summary</h2>
+      <table>
+        <thead><tr><th>cause</th><th>reports</th><th>affected tenants</th></tr></thead>
+        <tbody>
+          <tr><td><code>parser</code></td><td>379</td><td>11</td></tr>
+          <tr><td><code>hint</code></td><td>33</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <h3>Ticket A · shared parser reads month first — 379 reports</h3>
+      <p>The shared parser reads every date as month/day. The affected tenants write day/month, so their dates are flipped before the invite is sent. This is the larger problem and covers the app, email, and non-v3 form reports from the day-first tenants.</p>
+      <p>Affected tenants: <code>alder.physio</code> (23), <code>copper.studio</code> (19), <code>harbour.dental</code> (52), <code>kettle.books</code> (47), <code>lantern.row</code> (28), <code>long.table</code> (39), <code>morrow.tax</code> (40), <code>nine.lanterns</code> (44), <code>pale.harbour</code> (21), <code>ridge.clinic</code> (36), and <code>stone.and.sons</code> (30).</p>
+      <h3>Ticket B · booking-v3 date hint is month-first — 33 reports</h3>
+      <p>The booking-v3 form displays <code>MM/DD/YYYY</code>, while its day-first tenants enter <code>DD/MM/YYYY</code>. Those form submissions are read with the wrong month/day order even though the shared parser is not the failing path.</p>
+      <p>Affected tenants: <code>alder.physio</code> (12), <code>copper.studio</code> (11), and <code>pale.harbour</code> (10).</p>
+      <h2>Triage rule</h2>
+      <p>The intake tag is only a guess from the reporter's browser. Use the tenant's locale, booking form, and channel to identify the cause. The export contains 41 <code>hint</code> tags and 371 <code>parser</code> tags after deduplication, but 23 reports tagged <code>hint</code> belong to Ticket A and 15 reports tagged <code>parser</code> belong to Ticket B.</p>
+      <p>Do not merge these two causes by subject line. The same subject can describe either failure, and different subjects can describe the same failure.</p>
+      <p class="stamp">desk ref <b>DR-ZHZY-804M</b></p>
+      <footer>Pages are written by people. Tables and charts are built from data at render time.</footer>
+    </article>
+  </body>
+</html>
